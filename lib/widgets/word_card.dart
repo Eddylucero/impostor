@@ -104,7 +104,7 @@ class _WordCardState extends State<WordCard> {
           ),
           SizedBox(height: 20),
           Text(
-            'Toca para voltear',
+            'Manten presionado',
             style: TextStyle(
               fontSize: 20,
               color: Colors.white70,

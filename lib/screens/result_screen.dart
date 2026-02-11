@@ -50,8 +50,34 @@ class _ResultScreenState extends State<ResultScreen> {
         : false;
 
     // Mostrar resultados (sin efectos extra)
-
     return Scaffold(
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        automaticallyImplyLeading: false,
+        title: const Text(
+          'RESULTADO',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+            letterSpacing: 2,
+          ),
+        ),
+        centerTitle: true,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Colors.transparent,
+                Colors.black12,
+              ],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+          ),
+        ),
+      ),
       body: Stack(
         children: [
           // Fondo animado
@@ -87,7 +113,8 @@ class _ResultScreenState extends State<ResultScreen> {
           // Contenido principal
           Center(
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.only(
+                  top: 20, left: 20, right: 20, bottom: 20),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 800),
                 transitionBuilder: (child, animation) {
@@ -135,14 +162,11 @@ class _ResultScreenState extends State<ResultScreen> {
                                   ),
                                 ],
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
+                              child: Wrap(
+                                alignment: WrapAlignment.center,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8,
                                 children: [
-                                  Text(
-                                    isCorrect ? '🎉' : '😞',
-                                    style: const TextStyle(fontSize: 32),
-                                  ),
-                                  const SizedBox(width: 10),
                                   Text(
                                     isCorrect ? '¡CORRECTO!' : '¡INCORRECTO!',
                                     style: const TextStyle(
@@ -158,11 +182,6 @@ class _ResultScreenState extends State<ResultScreen> {
                                         ),
                                       ],
                                     ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    isCorrect ? '🎉' : '😞',
-                                    style: const TextStyle(fontSize: 32),
                                   ),
                                 ],
                               ),
@@ -224,22 +243,28 @@ class _ResultScreenState extends State<ResultScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: 20),
-                                  Text(
-                                    impostor?.name.toUpperCase() ?? '—',
-                                    style: const TextStyle(
-                                      fontSize: 42,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.red,
-                                      fontFamily: 'Poppins',
-                                      shadows: [
-                                        Shadow(
-                                          blurRadius: 8,
-                                          color: Colors.black,
-                                          offset: Offset(2, 2),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        impostor?.name.toUpperCase() ?? '—',
+                                        style: const TextStyle(
+                                          fontSize: 42,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.red,
+                                          fontFamily: 'Poppins',
+                                          shadows: [
+                                            Shadow(
+                                              blurRadius: 8,
+                                              color: Colors.black,
+                                              offset: Offset(2, 2),
+                                            ),
+                                          ],
                                         ),
-                                      ],
+                                        textAlign: TextAlign.center,
+                                      ),
                                     ),
-                                    textAlign: TextAlign.center,
                                   ),
                                   if (impostor != null)
                                     const SizedBox(height: 15),
@@ -255,7 +280,7 @@ class _ResultScreenState extends State<ResultScreen> {
                                         border: Border.all(color: Colors.red),
                                       ),
                                       child: const Text(
-                                        '🎭 ENGAÑÓ A TODOS 🎭',
+                                        'ENGAÑÓ A TODOS',
                                         style: TextStyle(
                                           color: Colors.yellow,
                                           fontWeight: FontWeight.bold,
@@ -306,7 +331,7 @@ class _ResultScreenState extends State<ResultScreen> {
                                       ),
                                       SizedBox(width: 10),
                                       Text(
-                                        'LA PALABRA OCULTA',
+                                        'PALABRA',
                                         style: TextStyle(
                                           fontSize: 22,
                                           fontWeight: FontWeight.bold,
@@ -323,22 +348,28 @@ class _ResultScreenState extends State<ResultScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: 20),
-                                  Text(
-                                    widget.word.text.toUpperCase(),
-                                    style: const TextStyle(
-                                      fontSize: 38,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                      fontFamily: 'Poppins',
-                                      shadows: [
-                                        Shadow(
-                                          blurRadius: 8,
-                                          color: Colors.black,
-                                          offset: Offset(2, 2),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        widget.word.text.toUpperCase(),
+                                        style: const TextStyle(
+                                          fontSize: 38,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                          fontFamily: 'Poppins',
+                                          shadows: [
+                                            Shadow(
+                                              blurRadius: 8,
+                                              color: Colors.black,
+                                              offset: Offset(2, 2),
+                                            ),
+                                          ],
                                         ),
-                                      ],
+                                        textAlign: TextAlign.center,
+                                      ),
                                     ),
-                                    textAlign: TextAlign.center,
                                   ),
                                   const SizedBox(height: 15),
                                   Container(
@@ -356,7 +387,7 @@ class _ResultScreenState extends State<ResultScreen> {
                                         const SizedBox(width: 10),
                                         Expanded(
                                           child: Text(
-                                            'Pista para impostor: "${widget.word.hint}"',
+                                            'Pista: "${widget.word.hint}"',
                                             style: const TextStyle(
                                               fontSize: 16,
                                               color: Colors.yellow,

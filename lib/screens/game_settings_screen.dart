@@ -96,8 +96,8 @@ class _GameSettingsScreenState extends State<GameSettingsScreen> {
                       const SizedBox(height: 10),
                       Text(
                         _showHints
-                            ? '✅ El impostor verá una pista para ayudarle a adivinar'
-                            : '❌ El impostor no verá pista',
+                            ? 'El impostor verá una pista para ayudarle a adivinar'
+                            : 'El impostor no verá pista',
                         style: const TextStyle(
                             fontSize: 14, color: Colors.white70),
                       ),

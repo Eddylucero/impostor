@@ -32,6 +32,18 @@ class _PlayersScreenState extends State<PlayersScreen> {
     }
   }
 
+  // Función para manejar el reordenamiento
+  void _onReorder(int oldIndex, int newIndex) {
+    setState(() {
+      if (newIndex > oldIndex) {
+        newIndex -= 1;
+      }
+      final gameState = Provider.of<GameState>(context, listen: false);
+      final item = gameState.players.removeAt(oldIndex);
+      gameState.players.insert(newIndex, item);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final gameState = Provider.of<GameState>(context);
@@ -48,26 +60,34 @@ class _PlayersScreenState extends State<PlayersScreen> {
     ];
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: Text(
-          'Jugadores - ${widget.category.name}',
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          'JUGADORES',
+          style:
+              const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.5),
         ),
+        centerTitle: true,
         backgroundColor: Colors.transparent,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           if (players.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.delete_outline),
+              icon: const Icon(Icons.delete_sweep,
+                  color: Colors.redAccent, size: 28),
               onPressed: () {
                 showDialog(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: const Text('Eliminar todos'),
-                    content: const Text('¿Borrar todos los jugadores?'),
+                    backgroundColor: const Color(0xFF1A1A2E),
+                    title: const Text('Eliminar todos',
+                        style: TextStyle(color: Colors.white)),
+                    content: const Text('¿Borrar todos los jugadores?',
+                        style: TextStyle(color: Colors.white70)),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context),
@@ -78,10 +98,8 @@ class _PlayersScreenState extends State<PlayersScreen> {
                           gameState.clearPlayers();
                           Navigator.pop(context);
                         },
-                        child: const Text(
-                          'Eliminar',
-                          style: TextStyle(color: Colors.red),
-                        ),
+                        child: const Text('Eliminar',
+                            style: TextStyle(color: Colors.red)),
                       ),
                     ],
                   ),
@@ -99,123 +117,156 @@ class _PlayersScreenState extends State<PlayersScreen> {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             children: [
+              const SizedBox(height: kToolbarHeight + 30),
+
+              // Input para añadir jugadores
               Row(
                 children: [
                   Expanded(
                     child: TextField(
                       controller: _playerController,
+                      textCapitalization: TextCapitalization.words,
                       decoration: InputDecoration(
-                        hintText: 'Nombre del jugador',
+                        hintText: 'Nombre del jugador...',
+                        hintStyle: const TextStyle(color: Colors.white38),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.1),
+                        fillColor: Colors.white.withOpacity(0.05),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(15),
-                          borderSide: BorderSide.none,
+                          borderSide: BorderSide(color: Colors.white12),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(15),
+                          borderSide: BorderSide(color: Colors.white12),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
-                          vertical: 15,
-                          horizontal: 20,
-                        ),
+                            horizontal: 20, vertical: 18),
                       ),
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white, fontSize: 18),
                       onSubmitted: (_) => _addPlayer(context),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: [Colors.green.shade400, Colors.green.shade600],
+                  const SizedBox(width: 12),
+                  GestureDetector(
+                    onTap: () => _addPlayer(context),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                            colors: [Colors.green, Colors.teal]),
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                              color: Colors.green.withOpacity(0.3),
+                              blurRadius: 8)
+                        ],
                       ),
-                    ),
-                    child: IconButton(
-                      onPressed: () => _addPlayer(context),
-                      icon: const Icon(Icons.add, color: Colors.white),
+                      child: const Icon(Icons.person_add_alt_1,
+                          color: Colors.white),
                     ),
                   ),
                 ],
               ),
+
               const SizedBox(height: 20),
-              Text(
-                '${players.length} jugadores',
-                style: const TextStyle(
-                  fontSize: 18,
-                  color: Colors.white70,
+
+              if (players.isNotEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 10),
+                  child: Text(
+                    '↕ Mantén presionado para reordenar',
+                    style: TextStyle(
+                        color: Colors.white38,
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
+
+              // LISTA REORDENABLE
               Expanded(
                 child: players.isEmpty
                     ? const Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.group_add,
-                              size: 80,
-                              color: Colors.white54,
-                            ),
-                            SizedBox(height: 20),
+                            Icon(Icons.group_add,
+                                size: 80, color: Colors.white24),
+                            SizedBox(height: 10),
                             Text(
-                              'Agrega jugadores para comenzar',
+                              '¡Agrega a tus amigos!',
                               style: TextStyle(
-                                fontSize: 20,
-                                color: Colors.white70,
-                              ),
-                              textAlign: TextAlign.center,
+                                  fontSize: 18, color: Colors.white38),
                             ),
                           ],
                         ),
                       )
-                    : ListView.builder(
+                    : ReorderableListView.builder(
+                        proxyDecorator: (child, index, animation) {
+                          return Material(
+                            color: Colors.transparent,
+                            child: child, // Mantiene el estilo al arrastrar
+                          );
+                        },
                         itemCount: players.length,
+                        onReorder: _onReorder,
                         itemBuilder: (context, index) {
                           final player = players[index];
-                          return PlayerCard(
-                            player: player,
-                            color: colors[index % colors.length],
-                            onRemove: () => gameState.removePlayer(player.id),
+                          return Padding(
+                            key: ValueKey(
+                                player.id), // Key única necesaria para reorder
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: PlayerCard(
+                              player: player,
+                              color: colors[index % colors.length],
+                              onRemove: () => gameState.removePlayer(player.id),
+                            ),
                           );
                         },
                       ),
               ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                height: 60,
-                child: ElevatedButton(
-                  onPressed: players.length >= 3
-                      ? () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => GameSettingsScreen(
-                                category: widget.category,
+
+              // BOTÓN CONTINUAR
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 25),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 65,
+                  child: ElevatedButton(
+                    onPressed: players.length >= 3
+                        ? () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => GameSettingsScreen(
+                                  category: widget.category,
+                                ),
                               ),
-                            ),
-                          );
-                        }
-                      : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: players.length >= 3
-                        ? Colors.green.shade600
-                        : Colors.grey.shade700,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
+                            );
+                          }
+                        : null,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: players.length >= 3
+                          ? Colors.deepPurpleAccent
+                          : Colors.white10,
+                      disabledBackgroundColor: Colors.white10,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      elevation: 8,
                     ),
-                  ),
-                  child: Text(
-                    players.length >= 3
-                        ? 'CONTINUAR (${players.length} jugadores)'
-                        : 'MÍNIMO 3 JUGADORES',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                    child: Text(
+                      players.length >= 3
+                          ? 'CONTINUAR (${players.length})'
+                          : 'FALTAN JUGADORES (MÍN. 3)',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color:
+                            players.length >= 3 ? Colors.white : Colors.white24,
+                      ),
                     ),
                   ),
                 ),
