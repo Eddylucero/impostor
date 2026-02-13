@@ -29,8 +29,7 @@ class _VotingScreenState extends State<VotingScreen> {
 
   // Variables para el sorteo de inicio
   String? _startingPlayerName;
-  bool _isRightSide =
-      true; // Cambiamos el nombre de la variable para mayor claridad
+  bool _isRightSide = true;
 
   @override
   void initState() {
@@ -42,9 +41,7 @@ class _VotingScreenState extends State<VotingScreen> {
     final gameState = Provider.of<GameState>(context, listen: false);
     if (gameState.players.isNotEmpty) {
       final random = Random();
-      // 1. Elegimos quién empieza
       final randomIndex = random.nextInt(gameState.players.length);
-      // 2. Elegimos lado (true = derecha, false = izquierda)
       final randomDirection = random.nextBool();
 
       setState(() {
@@ -94,70 +91,85 @@ class _VotingScreenState extends State<VotingScreen> {
     final gameState = Provider.of<GameState>(context);
     final players = gameState.players;
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: const Text('VOTACIÓN',
-            style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2)),
-        centerTitle: true,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF1A1A2E), Color(0xFF16213E), Color(0xFF0F3460)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
+    // --- USAMOS POPSCOPE PARA CONTROLAR EL BOTÓN FÍSICO DE ATRÁS ---
+    return PopScope(
+      canPop: false, // Bloquea el retroceso normal
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+
+        // Al intentar regresar, lo mandamos a la raíz (Home)
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      },
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          title: const Text('VOTACIÓN',
+              style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2)),
+          centerTitle: true,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          // Quitamos el botón de atrás automático de la AppBar
+          automaticallyImplyLeading: false,
+          actions: [
+            // Botón opcional para salir al Home manualmente
+            IconButton(
+              icon: const Icon(Icons.close, color: Colors.white54),
+              onPressed: () =>
+                  Navigator.of(context).popUntil((route) => route.isFirst),
+            )
+          ],
         ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              children: [
-                // --- TARJETA DE SORTEO DINÁMICO ---
-                _buildTurnOrderCard(),
-
-                const SizedBox(height: 20),
-                const Text(
-                  '¿QUIÉN ES EL IMPOSTOR?',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      letterSpacing: 1),
-                ),
-                const SizedBox(height: 15),
-
-                TimerWidget(
-                  initialSeconds: widget.gameTime,
-                  onTimerEnd: _finishVoting,
-                ),
-
-                const SizedBox(height: 20),
-                Expanded(
-                  child: GridView.builder(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 15,
-                      mainAxisSpacing: 15,
-                      childAspectRatio: 1.4,
-                    ),
-                    itemCount: players.length,
-                    itemBuilder: (context, index) {
-                      final player = players[index];
-                      final isSelected = _selectedPlayerId == player.id;
-                      return _buildPlayerItem(player, isSelected);
-                    },
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF1A1A2E), Color(0xFF16213E), Color(0xFF0F3460)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                children: [
+                  _buildTurnOrderCard(),
+                  const SizedBox(height: 20),
+                  const Text(
+                    '¿QUIÉN ES EL IMPOSTOR?',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: 1),
                   ),
-                ),
-
-                _buildActionButton(),
-                const SizedBox(height: 20),
-              ],
+                  const SizedBox(height: 15),
+                  TimerWidget(
+                    initialSeconds: widget.gameTime,
+                    onTimerEnd: _finishVoting,
+                  ),
+                  const SizedBox(height: 20),
+                  Expanded(
+                    child: GridView.builder(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 15,
+                        mainAxisSpacing: 15,
+                        childAspectRatio: 1.4,
+                      ),
+                      itemCount: players.length,
+                      itemBuilder: (context, index) {
+                        final player = players[index];
+                        final isSelected = _selectedPlayerId == player.id;
+                        return _buildPlayerItem(player, isSelected);
+                      },
+                    ),
+                  ),
+                  _buildActionButton(),
+                  const SizedBox(height: 20),
+                ],
+              ),
             ),
           ),
         ),

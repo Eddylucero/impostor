@@ -177,7 +177,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                 const Padding(
                   padding: EdgeInsets.only(bottom: 10),
                   child: Text(
-                    '↕ Mantén presionado para reordenar',
+                    'Mantén presionado para reordenar',
                     style: TextStyle(
                         color: Colors.white38,
                         fontSize: 12,
